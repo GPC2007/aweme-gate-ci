@@ -1,0 +1,12 @@
+task:
+  name: build-arm64e
+  macos_instance:
+    image: ghcr.io/cirruslabs/macos-sonoma-xcode:15.4
+  build_script:
+    - SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+    - echo "SDK=$SDK"
+    - xcrun clang -target arm64e-apple-ios15.0 -isysroot "$SDK" -dynamiclib -framework Foundation -framework UIKit -o probe.dylib probe/probe.m
+    - codesign -f -s - probe.dylib
+    - lipo -info probe.dylib
+  binaries_artifacts:
+    path: probe.dylib
