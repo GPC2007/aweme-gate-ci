@@ -1,0 +1,26 @@
+name: build-arm64e
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app || sudo xcode-select -s /Applications/Xcode.app
+      - name: build arm64e probe
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          echo "SDK=$SDK"
+          xcrun clang -target arm64e-apple-ios15.0 -isysroot "$SDK" \
+            -dynamiclib -framework Foundation -framework UIKit \
+            -o probe.dylib probe/probe.m
+          codesign -f -s - probe.dylib
+          lipo -info probe.dylib || true
+          file probe.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-arm64e
+          path: probe.dylib
